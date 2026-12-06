@@ -1,0 +1,223 @@
+{
+  "extName": {
+    "message": "Follow Tracker"
+  },
+  "extShortName": {
+    "message": "Follow Tracker"
+  },
+  "extDescription": {
+    "message": "See who unfollowed you, who followed you and who doesn't follow you back on Instagram. Your data stays in your browser."
+  },
+  "statusChecking": {
+    "message": "Checking…"
+  },
+  "statusChecked": {
+    "message": "Checked $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusNeverChecked": {
+    "message": "Not checked yet"
+  },
+  "checkNow": {
+    "message": "Check now"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "progressPreparing": {
+    "message": "Preparing…"
+  },
+  "progressFollowers": {
+    "message": "Loading followers: $P1$ of $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "progressFollowersNoTotal": {
+    "message": "Loading followers: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "progressFollowing": {
+    "message": "Loading following: $P1$ of $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "progressFollowingNoTotal": {
+    "message": "Loading following: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "progressWaiting": {
+    "message": "Instagram asked to slow down. Retrying in $P1$ s (attempt $P2$ of $P3$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "errNotLoggedIn": {
+    "message": "Log in to your Instagram account, then click the extension icon again."
+  },
+  "errRateLimited": {
+    "message": "Instagram isn't returning the list right now (temporary limit). Try again in a few hours."
+  },
+  "errGeneric": {
+    "message": "Something went wrong: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pendingText": {
+    "message": "This looks like an incomplete load: $P1$ of $P2$ followers seem to have unfollowed at once. Save this result anyway?",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "pendingSave": {
+    "message": "Save anyway"
+  },
+  "pendingDiscard": {
+    "message": "Keep previous"
+  },
+  "noticeDiscarded": {
+    "message": "Result discarded. The previous check is kept."
+  },
+  "welcomeTitle": {
+    "message": "Find out who unfollowed you"
+  },
+  "welcomeText": {
+    "message": "The first check remembers your followers and shows right away who doesn't follow you back. Unfollows appear from the next check on."
+  },
+  "welcomeCta": {
+    "message": "Run first check"
+  },
+  "welcomeCtaBusy": {
+    "message": "Checking…"
+  },
+  "statFollowers": {
+    "message": "followers"
+  },
+  "statFollowing": {
+    "message": "following"
+  },
+  "statUnfollowed": {
+    "message": "unfollowed"
+  },
+  "statNew": {
+    "message": "new"
+  },
+  "tabUnfollowed": {
+    "message": "Unfollowed"
+  },
+  "tabNew": {
+    "message": "New"
+  },
+  "tabNotFollowingBack": {
+    "message": "Not following back"
+  },
+  "tabFans": {
+    "message": "Fans"
+  },
+  "tabHistory": {
+    "message": "History"
+  },
+  "hintUnfollowed": {
+    "message": "Also includes deleted or deactivated accounts and people who blocked you."
+  },
+  "hintNotFollowingBack": {
+    "message": "You follow them, they don't follow you."
+  },
+  "hintFans": {
+    "message": "They follow you, you don't follow them."
+  },
+  "hintHistory": {
+    "message": "Every unfollow and new follower, by date."
+  },
+  "hintFirstCheck": {
+    "message": "This is your first check, so there's nothing to compare yet. Check again tomorrow."
+  },
+  "hintSince": {
+    "message": "Since the check on $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "emptyUnfollowed": {
+    "message": "Nobody unfollowed since the last check"
+  },
+  "emptyNew": {
+    "message": "No new followers since the last check"
+  },
+  "emptyNotFollowingBack": {
+    "message": "Everyone you follow follows you back"
+  },
+  "emptyFans": {
+    "message": "Nobody here"
+  },
+  "emptyHistory": {
+    "message": "History starts after your second check"
+  },
+  "emptySearch": {
+    "message": "No matches"
+  },
+  "eventUnfollow": {
+    "message": "unfollowed"
+  },
+  "eventFollow": {
+    "message": "followed"
+  },
+  "searchPlaceholder": {
+    "message": "Search by name"
+  },
+  "showMore": {
+    "message": "Show more ($P1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "footerPrivacy": {
+    "message": "Data stays in this browser"
+  },
+  "exportData": {
+    "message": "Download backup"
+  }
+}

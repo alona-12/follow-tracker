@@ -1,0 +1,223 @@
+{
+  "extName": {
+    "message": "Трекер подписчиков"
+  },
+  "extShortName": {
+    "message": "Подписчики"
+  },
+  "extDescription": {
+    "message": "Показывает, кто отписался, кто подписался и кто не подписан на вас в ответ в Instagram. Данные хранятся только в вашем браузере."
+  },
+  "statusChecking": {
+    "message": "Идёт проверка…"
+  },
+  "statusChecked": {
+    "message": "Проверено $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusNeverChecked": {
+    "message": "Ещё не проверялось"
+  },
+  "checkNow": {
+    "message": "Проверить сейчас"
+  },
+  "close": {
+    "message": "Закрыть"
+  },
+  "progressPreparing": {
+    "message": "Подготовка…"
+  },
+  "progressFollowers": {
+    "message": "Загружаю подписчиков: $P1$ из $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "progressFollowersNoTotal": {
+    "message": "Загружаю подписчиков: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "progressFollowing": {
+    "message": "Загружаю подписки: $P1$ из $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "progressFollowingNoTotal": {
+    "message": "Загружаю подписки: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "progressWaiting": {
+    "message": "Instagram просит подождать. Повтор через $P1$ с (попытка $P2$ из $P3$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "errNotLoggedIn": {
+    "message": "Войдите в свой аккаунт Instagram, затем снова нажмите на значок расширения."
+  },
+  "errRateLimited": {
+    "message": "Instagram сейчас не отдаёт список (временное ограничение). Попробуйте через несколько часов."
+  },
+  "errGeneric": {
+    "message": "Что-то пошло не так: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pendingText": {
+    "message": "Похоже на неполную загрузку: «отписались» сразу $P1$ из $P2$ подписчиков. Всё равно сохранить результат?",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "pendingSave": {
+    "message": "Сохранить"
+  },
+  "pendingDiscard": {
+    "message": "Оставить прошлую"
+  },
+  "noticeDiscarded": {
+    "message": "Результат не сохранён, оставлена прошлая проверка."
+  },
+  "welcomeTitle": {
+    "message": "Узнайте, кто отписался"
+  },
+  "welcomeText": {
+    "message": "Первая проверка запомнит ваших подписчиков и сразу покажет, кто не подписан на вас в ответ. Отписки будут видны со следующей проверки."
+  },
+  "welcomeCta": {
+    "message": "Начать первую проверку"
+  },
+  "welcomeCtaBusy": {
+    "message": "Проверяю…"
+  },
+  "statFollowers": {
+    "message": "подписчики"
+  },
+  "statFollowing": {
+    "message": "подписки"
+  },
+  "statUnfollowed": {
+    "message": "отписались"
+  },
+  "statNew": {
+    "message": "новые"
+  },
+  "tabUnfollowed": {
+    "message": "Отписались"
+  },
+  "tabNew": {
+    "message": "Новые"
+  },
+  "tabNotFollowingBack": {
+    "message": "Не взаимно"
+  },
+  "tabFans": {
+    "message": "Фанаты"
+  },
+  "tabHistory": {
+    "message": "История"
+  },
+  "hintUnfollowed": {
+    "message": "Сюда же попадают удалённые или отключённые аккаунты и те, кто вас заблокировал."
+  },
+  "hintNotFollowingBack": {
+    "message": "Вы подписаны, а они на вас — нет."
+  },
+  "hintFans": {
+    "message": "Они подписаны на вас, а вы на них — нет."
+  },
+  "hintHistory": {
+    "message": "Все отписки и новые подписчики по датам."
+  },
+  "hintFirstCheck": {
+    "message": "Это первая проверка, сравнивать пока не с чем. Загляните завтра."
+  },
+  "hintSince": {
+    "message": "С проверки $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "emptyUnfollowed": {
+    "message": "Никто не отписался с прошлой проверки"
+  },
+  "emptyNew": {
+    "message": "Новых подписчиков с прошлой проверки нет"
+  },
+  "emptyNotFollowingBack": {
+    "message": "Все, на кого вы подписаны, подписаны в ответ"
+  },
+  "emptyFans": {
+    "message": "Таких нет"
+  },
+  "emptyHistory": {
+    "message": "История появится после второй проверки"
+  },
+  "emptySearch": {
+    "message": "Ничего не найдено"
+  },
+  "eventUnfollow": {
+    "message": "отписка"
+  },
+  "eventFollow": {
+    "message": "подписка"
+  },
+  "searchPlaceholder": {
+    "message": "Поиск по имени"
+  },
+  "showMore": {
+    "message": "Показать ещё ($P1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "footerPrivacy": {
+    "message": "Данные только в этом браузере"
+  },
+  "exportData": {
+    "message": "Скачать копию"
+  }
+}
