@@ -1,0 +1,31 @@
+{
+  "name": "follow-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension: see who unfollowed you on Instagram. Runs locally in your browser.",
+  "license": "MIT",
+  "author": "Alona Kozhushchenko",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alona-12/follow-tracker.git"
+  },
+  "homepage": "https://github.com/alona-12/follow-tracker#readme",
+  "bugs": {
+    "url": "https://github.com/alona-12/follow-tracker/issues"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node --test",
+    "check": "npm run lint && npm test",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0"
+  }
+}
