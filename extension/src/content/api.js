@@ -56,13 +56,12 @@
     }
   }
 
-  /** Username, picture and counts of the logged-in user. Best effort. */
+  /** Username and counts of the logged-in user. Best effort. */
   async function fetchProfile(userId) {
     try {
       const { user } = await request(`/api/v1/users/${userId}/info/`);
       return {
         username: user.username,
-        picture: user.profile_pic_url ?? '',
         followerCount: user.follower_count,
         followingCount: user.following_count,
       };
@@ -76,7 +75,7 @@
    * @param {string} userId
    * @param {'followers'|'following'} kind
    * @param {{ onProgress?: (n: number) => void, onWait?: Function }} [callbacks]
-   * @returns {Promise<Record<string, {u: string, n: string, p: string}>>}
+   * @returns {Promise<Record<string, {u: string, n: string}>>}
    */
   async function fetchList(userId, kind, { onProgress, onWait } = {}) {
     const users = {};
@@ -91,7 +90,7 @@
         `/api/v1/friendships/${userId}/${kind}/`, params, (d) => Array.isArray(d?.users), onWait,
       );
       for (const u of data.users) {
-        users[String(u.pk ?? u.pk_id ?? u.id)] = { u: u.username, n: u.full_name ?? '', p: u.profile_pic_url ?? '' };
+        users[String(u.pk ?? u.pk_id ?? u.id)] = { u: u.username, n: u.full_name ?? '' };
       }
       maxId = data.next_max_id ? String(data.next_max_id) : '';
       page++;

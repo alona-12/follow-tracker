@@ -13,7 +13,7 @@ const { diffFollowers, looksIncomplete, applyCheck, buildView, MAX_EVENTS } = sa
 // Objects from the VM sandbox live in another realm; copy them before deep comparison.
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-const users = (...names) => Object.fromEntries(names.map((name, i) => [String(i + 1), { u: name, n: '', p: '' }]));
+const users = (...names) => Object.fromEntries(names.map((name, i) => [String(i + 1), { u: name, n: '' }]));
 const pick = (map, ...ids) => Object.fromEntries(ids.map((id) => [id, map[id]]));
 
 test('diffFollowers finds unfollowers and new followers by ID', () => {
@@ -24,8 +24,8 @@ test('diffFollowers finds unfollowers and new followers by ID', () => {
 });
 
 test('a username change is not an unfollow', () => {
-  const before = { 42: { u: 'old_name', n: '', p: '' } };
-  const after = { 42: { u: 'new_name', n: '', p: '' } };
+  const before = { 42: { u: 'old_name', n: '' } };
+  const after = { 42: { u: 'new_name', n: '' } };
   const { unfollowed, newFollowers } = diffFollowers(before, after);
   assert.equal(unfollowed.length, 0);
   assert.equal(newFollowers.length, 0);
@@ -52,7 +52,7 @@ test('second check records events and does not mutate the old store', () => {
 });
 
 test('history is capped', () => {
-  const events = Array.from({ length: MAX_EVENTS }, (_, i) => ({ t: i, type: 'follow', id: String(i), u: `u${i}`, n: '', p: '' }));
+  const events = Array.from({ length: MAX_EVENTS }, (_, i) => ({ t: i, type: 'follow', id: String(i), u: `u${i}`, n: '' }));
   const prev = { date: 1, prevDate: null, followers: users('anna'), following: {} };
   const { store } = applyCheck({ last: prev, events }, { followers: {}, following: {} }, 5000);
   assert.equal(store.events.length, MAX_EVENTS);

@@ -16,6 +16,8 @@ It runs entirely in your browser, using the Instagram session you are already lo
 - Unfollowers and new followers since your previous check
 - People you follow who don't follow you back, and followers you don't follow back
 - A dated history of every unfollow and new follower
+- Cartoon dog avatars drawn locally: each account always gets the same dog, and no profile pictures are downloaded
+- Draggable panel that minimizes to a small bubble; Esc closes it
 - Search, light and dark theme, English and Russian UI (follows your browser language)
 - The number of unfollowers from the latest check shown on the toolbar icon until you open the panel
 - Works for your own account, whether it is public or private
@@ -54,6 +56,7 @@ extension/
         ├── diff.js          pure comparison logic (unit-tested)
         ├── api.js           paced requests with retry/backoff
         ├── styles.js        panel CSS (inside a closed Shadow DOM)
+        ├── dogs.js          deterministic cartoon dog avatars (SVG)
         ├── panel.js         UI rendering
         └── main.js          wiring
 ```
@@ -64,7 +67,7 @@ extension/
 
 ## Privacy
 
-- The extension only sends requests to `www.instagram.com`. Profile pictures are loaded from Instagram's image CDN, as they are on the site itself.
+- The extension only sends requests to `www.instagram.com`. It does not load profile pictures; avatars are generated locally.
 - Your follower lists and history are stored in `chrome.storage.local` on your computer. Nothing is sent to the developer or to any third party.
 - Permissions: `storage` and `unlimitedStorage` (to keep snapshots of large accounts), and access to `https://www.instagram.com/*` only.
 

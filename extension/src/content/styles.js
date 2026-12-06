@@ -27,8 +27,10 @@
     background: linear-gradient(120deg, #fcb045 0%, #fd1d1d 45%, #833ab4 100%);
   }
   .head-row { display: flex; align-items: center; gap: 12px; }
-  .me-pic { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); object-fit: cover; background: rgba(255,255,255,.25); flex: none; }
-  .me-pic.letter { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+  .head { cursor: grab; user-select: none; touch-action: none; }
+  .panel.dragging { transition: none; box-shadow: 0 28px 70px rgba(20,10,60,.35); }
+  .panel.dragging .head { cursor: grabbing; }
+  .me-pic { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); flex: none; display: block; }
   .me-name { font-weight: 700; font-size: 16px; }
   .me-sub { font-size: 12px; opacity: .9; }
   .head-btns { margin-left: auto; display: flex; gap: 6px; }
@@ -74,10 +76,11 @@
 
   .list { overflow-y: auto; padding: 0 8px 8px; flex: 1; min-height: 80px; }
   .hint { margin: 0 8px 6px; font-size: 12px; color: var(--fg2); padding: 0 8px; }
-  .row { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; text-decoration: none; color: inherit; }
-  .row:hover { background: var(--bg2); }
-  .av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; background: var(--chip); }
-  .av.letter { display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 14px; text-decoration: none; color: inherit; transition: background .12s; }
+  .row:hover, .row:focus-visible { background: var(--bg2); outline: none; }
+  .av { width: 44px; height: 44px; border-radius: 50%; flex: none; display: block; }
+  .open { flex: none; color: var(--fg2); opacity: 0; font-size: 15px; transition: opacity .12s; }
+  .row:hover .open, .row:focus-visible .open { opacity: 1; }
   .who { min-width: 0; flex: 1; }
   .who strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
   .who small { display: block; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
@@ -103,6 +106,17 @@
   .btn { border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
   .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 
+  .bubble {
+    position: fixed; top: 16px; right: 16px; width: 56px; height: 56px; padding: 0; border: 3px solid #fff; border-radius: 50%;
+    background: none; cursor: pointer; z-index: 2147483647; box-shadow: 0 10px 30px rgba(20,10,60,.3);
+    animation: pop .18s ease-out; transition: transform .15s;
+  }
+  .bubble:hover { transform: scale(1.06); }
+  .bubble-dog { width: 100%; height: 100%; display: block; border-radius: 50%; }
+  .bubble-badge {
+    position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+    background: #e5484d; color: #fff; font: 700 11px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center;
+  }
   .foot { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 11px; color: var(--fg2); }
   .foot button { border: none; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
   `;

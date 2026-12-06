@@ -219,5 +219,14 @@
   },
   "exportData": {
     "message": "Download backup"
+  },
+  "minimize": {
+    "message": "Minimize"
+  },
+  "expand": {
+    "message": "Open Follow Tracker"
+  },
+  "dragHint": {
+    "message": "Drag to move"
   }
 }

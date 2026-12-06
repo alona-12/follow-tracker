@@ -219,5 +219,14 @@
   },
   "exportData": {
     "message": "Скачать копию"
+  },
+  "minimize": {
+    "message": "Свернуть"
+  },
+  "expand": {
+    "message": "Открыть трекер"
+  },
+  "dragHint": {
+    "message": "Перетащите, чтобы переместить"
   }
 }

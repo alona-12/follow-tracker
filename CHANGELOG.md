@@ -3,6 +3,19 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-06
+
+### Added
+
+- Cartoon dog avatars generated locally, one stable dog per account
+- Drag the panel by its header; minimize it to a bubble with the unfollower count
+- Esc closes the panel
+
+### Changed
+
+- Profile pictures are no longer downloaded or stored
+- Larger rows with an "open profile" hint on hover
+
 ## [1.0.0] - 2026-12-06
 
 ### Added

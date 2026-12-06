@@ -8,10 +8,10 @@
   const MAX_EVENTS = 2000;
 
   /**
-   * @typedef {{ u: string, n: string, p: string }} UserInfo  username, full name, picture URL
+   * @typedef {{ u: string, n: string }} UserInfo  username and full name
    * @typedef {Record<string, UserInfo>} UserMap  keyed by stable Instagram user ID
    * @typedef {{ date: number, prevDate: number|null, followers: UserMap, following: UserMap }} Snapshot
-   * @typedef {{ t: number, type: 'follow'|'unfollow', id: string, u: string, n: string, p: string }} HistoryEvent
+   * @typedef {{ t: number, type: 'follow'|'unfollow', id: string, u: string, n: string }} HistoryEvent
    * @typedef {{ last: Snapshot|null, events: HistoryEvent[] }} Store
    */
 
@@ -47,7 +47,7 @@
       ? diffFollowers(prev.followers, followers)
       : { unfollowed: [], newFollowers: [] };
 
-    const toEvent = (type) => (x) => ({ t: now, type, id: x.id, u: x.u, n: x.n || '', p: x.p || '' });
+    const toEvent = (type) => (x) => ({ t: now, type, id: x.id, u: x.u, n: x.n || '' });
     const events = [
       ...store.events,
       ...unfollowed.map(toEvent('unfollow')),
@@ -71,10 +71,10 @@
     if (!last) return null;
     const { followers, following } = last;
     const latest = store.events.filter((e) => e.t === last.date);
-    const asItem = (e) => ({ id: e.id, ...(followers[e.id] ?? { u: e.u, n: e.n, p: e.p }) });
+    const asItem = (e) => ({ id: e.id, ...(followers[e.id] ?? { u: e.u, n: e.n }) });
 
     const unfollowed = latest.filter((e) => e.type === 'unfollow')
-      .map((e) => ({ id: e.id, u: e.u, n: e.n, p: e.p })).sort(byUsername);
+      .map((e) => ({ id: e.id, u: e.u, n: e.n })).sort(byUsername);
     const newFollowers = latest.filter((e) => e.type === 'follow').map(asItem).sort(byUsername);
 
     return {

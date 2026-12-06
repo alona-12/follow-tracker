@@ -3,6 +3,7 @@
   'use strict';
   const FT = (globalThis.FollowTracker ??= {});
   const { t, timeAgo, number, date } = FT.i18n;
+  const { dogAvatar } = FT.dogs;
 
   const PAGE = 300; // rows rendered at once; "Show more" adds another page
 
@@ -14,7 +15,7 @@
     { id: 'history', label: 'tabHistory', hint: 'hintHistory', empty: ['🕓', 'emptyHistory'] },
   ];
 
-  const AVATAR_COLORS = ['#f97316', '#ef4444', '#a855f7', '#6366f1', '#0ea5e9', '#14b8a6', '#22c55e', '#eab308', '#ec4899'];
+  const MARGIN = 16; // min distance between the panel and the window edge
 
   /** Tiny hyperscript helper. Text goes through textContent, never innerHTML. */
   function h(tag, props, ...children) {
@@ -31,18 +32,7 @@
     return node;
   }
 
-  function avatar(user, className) {
-    const letter = () => h('div', {
-      class: `${className} letter`,
-      text: (user.u || '?')[0].toUpperCase(),
-      style: { background: AVATAR_COLORS[(user.u || '').length % AVATAR_COLORS.length] },
-      'aria-hidden': 'true',
-    });
-    if (!user.p) return letter();
-    const img = h('img', { class: className, src: user.p, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
-    img.addEventListener('error', () => img.replaceWith(letter()), { once: true });
-    return img;
-  }
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
 
   class Panel {
     /**
@@ -53,7 +43,7 @@
       this.host = null;
       this.root = null;
       this.state = {
-        view: null, profile: null, running: false, progress: null,
+        view: null, profile: null, running: false, progress: null, minimized: false, position: null,
         error: null, notice: null, pending: null,
         tab: null, query: '', shown: PAGE,
       };
@@ -74,6 +64,10 @@
       sheet.replaceSync(FT.styles);
       this.root.adoptedStyleSheets = [sheet];
       document.documentElement.append(this.host);
+      this.onKeyDown = (event) => {
+        if (event.key === 'Escape' && this.isOpen && !this.state.minimized) this.close();
+      };
+      document.addEventListener('keydown', this.onKeyDown);
       this.render();
     }
 
@@ -84,6 +78,7 @@
         this.host.hidden = true;
         return;
       }
+      document.removeEventListener('keydown', this.onKeyDown);
       this.host.remove();
       this.host = null;
       this.root = null;
@@ -114,8 +109,8 @@
 
     render() {
       if (!this.root) return;
-      const { view } = this.state;
-      const panel = h('section', { class: 'panel', role: 'dialog', 'aria-label': t('extName') },
+      const { view, minimized } = this.state;
+      const panel = minimized ? this.renderBubble() : h('section', { class: 'panel', role: 'dialog', 'aria-label': t('extName') },
         this.renderHeader(),
         this.state.running && this.state.progress ? this.renderProgress() : null,
         this.renderNotes(),
@@ -123,18 +118,61 @@
         this.renderFooter(),
       );
       const scrollTop = this.root.querySelector('.list')?.scrollTop ?? 0;
-      this.root.querySelector('.panel')?.remove();
+      this.applyPosition(panel);
+      this.root.querySelector('.panel, .bubble')?.remove();
       this.root.append(panel);
       const list = this.root.querySelector('.list');
       if (list) list.scrollTop = scrollTop;
     }
 
+    /** Small round button the panel collapses into. */
+    renderBubble() {
+      const { view, profile } = this.state;
+      const count = view?.lists.unfollowed.length ?? 0;
+      return h('button', {
+        class: 'bubble', type: 'button', title: t('expand'), 'aria-label': t('expand'),
+        onclick: () => this.setState({ minimized: false }),
+      }, dogAvatar(profile?.username ?? 'me', 'bubble-dog'), count ? h('span', { class: 'bubble-badge', text: number(count) }) : null);
+    }
+
+    /** Keeps a dragged panel inside the window. */
+    applyPosition(node) {
+      const pos = this.state.position;
+      if (!pos) return;
+      const width = this.state.minimized ? 56 : 400;
+      node.style.left = `${clamp(pos.x, MARGIN, innerWidth - width - MARGIN)}px`;
+      node.style.top = `${clamp(pos.y, MARGIN, innerHeight - 56 - MARGIN)}px`;
+      node.style.right = 'auto';
+    }
+
+    /** Drag the panel by its header. */
+    startDrag(event) {
+      if (event.button !== 0 || event.target.closest('button')) return;
+      const panel = this.root.querySelector('.panel');
+      const rect = panel.getBoundingClientRect();
+      const dx = event.clientX - rect.left;
+      const dy = event.clientY - rect.top;
+      const move = (e) => {
+        this.state.position = { x: e.clientX - dx, y: e.clientY - dy };
+        this.applyPosition(panel);
+      };
+      const stop = () => {
+        removeEventListener('pointermove', move);
+        removeEventListener('pointerup', stop);
+        panel.classList.remove('dragging');
+      };
+      panel.classList.add('dragging');
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', stop);
+      event.preventDefault();
+    }
+
     renderHeader() {
       const { profile, view, running } = this.state;
       const subtitle = running ? t('statusChecking') : view ? t('statusChecked', timeAgo(view.date)) : t('statusNeverChecked');
-      return h('header', { class: 'head' },
+      return h('header', { class: 'head', onpointerdown: (e) => this.startDrag(e), title: t('dragHint') },
         h('div', { class: 'head-row' },
-          profile?.picture ? avatar({ u: profile.username, p: profile.picture }, 'me-pic') : h('div', { class: 'me-pic letter', text: '👥', 'aria-hidden': 'true' }),
+          dogAvatar(profile?.username ?? 'me', 'me-pic'),
           h('div', null,
             h('div', { class: 'me-name', text: profile?.username ? `@${profile.username}` : t('extShortName') }),
             h('div', { class: 'me-sub', text: subtitle }),
@@ -144,6 +182,10 @@
               class: 'icon-btn', type: 'button', title: t('checkNow'), 'aria-label': t('checkNow'),
               disabled: running, onclick: () => this.actions.onCheck(),
             }, h('span', { class: running ? 'spin' : null, text: '↻', 'aria-hidden': 'true' })) : null,
+            h('button', {
+              class: 'icon-btn', type: 'button', title: t('minimize'), 'aria-label': t('minimize'),
+              onclick: () => this.setState({ minimized: true }), text: '–',
+            }),
             h('button', {
               class: 'icon-btn', type: 'button', title: t('close'), 'aria-label': t('close'),
               onclick: () => this.close(), text: '✕',
@@ -250,9 +292,10 @@
         list.append(h('a', {
           class: 'row', href: `https://www.instagram.com/${encodeURIComponent(item.u)}/`, target: '_blank', rel: 'noopener noreferrer',
         },
-          avatar(item, 'av'),
+          dogAvatar(item.id, 'av'),
           h('div', { class: 'who' }, h('strong', { text: item.u }), item.n ? h('small', { text: item.n }) : null),
           tag,
+          h('span', { class: 'open', text: '↗', 'aria-hidden': 'true' }),
         ));
       }
       if (items.length > shown) {

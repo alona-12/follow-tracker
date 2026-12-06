@@ -105,7 +105,8 @@
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg?.type !== 'follow-tracker:toggle') return;
-    if (panel.isOpen) panel.close();
+    if (panel.isOpen && panel.state.minimized) panel.setState({ minimized: false });
+    else if (panel.isOpen) panel.close();
     else openPanel();
   });
 
