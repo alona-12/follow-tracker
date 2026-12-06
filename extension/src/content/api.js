@@ -1,0 +1,108 @@
+// Client for the endpoints the Instagram web app itself uses.
+// Requests run in the page's origin with the user's existing session cookies.
+(() => {
+  'use strict';
+  const FT = (globalThis.FollowTracker ??= {});
+
+  // Public app ID sent by the instagram.com web client in the X-IG-App-ID header.
+  const WEB_APP_ID = '936619743392459';
+  const PAGE_SIZE = 50;
+  // Pauses keep the request rate close to a person scrolling the list.
+  const PAGE_DELAY_MS = [1500, 3500];
+  const LONG_PAUSE_EVERY = 10;
+  const LONG_PAUSE_MS = [12000, 20000];
+  const RETRY_WAITS_S = [60, 120, 180];
+
+  class RateLimitError extends Error {
+    constructor() {
+      super('rate-limited');
+      this.name = 'RateLimitError';
+    }
+  }
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const randomBetween = ([min, max]) => min + Math.random() * (max - min);
+
+  /** Stable numeric ID of the logged-in user, or null if logged out. */
+  function currentUserId() {
+    return document.cookie.match(/(?:^|;\s*)ds_user_id=(\d+)/)?.[1] ?? null;
+  }
+
+  async function request(path, params = {}) {
+    const url = new URL(path, location.origin);
+    for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
+    const res = await fetch(url, {
+      credentials: 'include',
+      headers: { 'X-IG-App-ID': WEB_APP_ID, 'X-Requested-With': 'XMLHttpRequest' },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  /** Retries with long waits; Instagram answers 401/429 or HTML when throttling. */
+  async function requestWithRetry(path, params, isValid, onWait) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const data = await request(path, params);
+        if (isValid(data)) return data;
+      } catch {
+        // Network error, non-2xx status or non-JSON body: treat as throttling.
+      }
+      if (attempt >= RETRY_WAITS_S.length) throw new RateLimitError();
+      for (let left = RETRY_WAITS_S[attempt]; left > 0; left--) {
+        onWait?.({ secondsLeft: left, attempt: attempt + 2, attempts: RETRY_WAITS_S.length + 1 });
+        await sleep(1000);
+      }
+    }
+  }
+
+  /** Username, picture and counts of the logged-in user. Best effort. */
+  async function fetchProfile(userId) {
+    try {
+      const { user } = await request(`/api/v1/users/${userId}/info/`);
+      return {
+        username: user.username,
+        picture: user.profile_pic_url ?? '',
+        followerCount: user.follower_count,
+        followingCount: user.following_count,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Loads the whole followers or following list.
+   * @param {string} userId
+   * @param {'followers'|'following'} kind
+   * @param {{ onProgress?: (n: number) => void, onWait?: Function }} [callbacks]
+   * @returns {Promise<Record<string, {u: string, n: string, p: string}>>}
+   */
+  async function fetchList(userId, kind, { onProgress, onWait } = {}) {
+    const users = {};
+    let maxId = '';
+    let page = 0;
+    do {
+      const params = { count: PAGE_SIZE };
+      if (kind === 'followers') params.search_surface = 'follow_list_page';
+      if (maxId) params.max_id = maxId;
+
+      const data = await requestWithRetry(
+        `/api/v1/friendships/${userId}/${kind}/`, params, (d) => Array.isArray(d?.users), onWait,
+      );
+      for (const u of data.users) {
+        users[String(u.pk ?? u.pk_id ?? u.id)] = { u: u.username, n: u.full_name ?? '', p: u.profile_pic_url ?? '' };
+      }
+      maxId = data.next_max_id ? String(data.next_max_id) : '';
+      page++;
+      onProgress?.(Object.keys(users).length);
+
+      if (maxId) {
+        await sleep(randomBetween(page % LONG_PAUSE_EVERY === 0 ? LONG_PAUSE_MS : PAGE_DELAY_MS));
+      }
+    } while (maxId);
+    return users;
+  }
+
+  FT.api = { currentUserId, fetchProfile, fetchList, RateLimitError };
+})();
