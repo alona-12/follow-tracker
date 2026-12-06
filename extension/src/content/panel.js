@@ -42,6 +42,8 @@
       this.actions = actions;
       this.host = null;
       this.root = null;
+      this.panelEl = null;
+      this.bubbleEl = null;
       this.state = {
         view: null, profile: null, running: false, progress: null, minimized: false, position: null,
         error: null, notice: null, pending: null,
@@ -63,6 +65,11 @@
       const sheet = new CSSStyleSheet();
       sheet.replaceSync(FT.styles);
       this.root.adoptedStyleSheets = [sheet];
+      // The panel element is created once and only its contents are re-rendered,
+      // so the entrance animation plays once and the layout never flashes.
+      this.panelEl = h('section', { class: 'panel enter', role: 'dialog', 'aria-label': t('extName') });
+      this.panelEl.addEventListener('animationend', () => this.panelEl.classList.remove('enter'), { once: true });
+      this.root.append(this.panelEl);
       document.documentElement.append(this.host);
       this.onKeyDown = (event) => {
         if (event.key === 'Escape' && this.isOpen && !this.state.minimized) this.close();
@@ -82,6 +89,8 @@
       this.host.remove();
       this.host = null;
       this.root = null;
+      this.panelEl = null;
+      this.bubbleEl = null;
     }
 
     toggle() {
@@ -97,12 +106,15 @@
       this.render();
     }
 
-    /** Progress changes often, so it is updated in place without a full render. */
+    /** Progress changes often, so it only updates the header subtitle and bar in place. */
     setProgress(progress) {
       this.state.progress = progress;
-      const box = this.root?.querySelector('.progress');
-      if (!box) return this.render();
-      box.replaceWith(this.renderProgress());
+      const sub = this.panelEl?.querySelector('.me-sub');
+      const fill = this.panelEl?.querySelector('.head-bar > div');
+      if (!sub || !fill) return this.render();
+      sub.textContent = progress.text;
+      fill.parentElement.classList.toggle('indet', progress.ratio == null);
+      fill.style.width = progress.ratio == null ? '' : `${Math.min(100, progress.ratio * 100)}%`;
     }
 
     // ---------- rendering ----------
@@ -110,29 +122,43 @@
     render() {
       if (!this.root) return;
       const { view, minimized } = this.state;
-      const panel = minimized ? this.renderBubble() : h('section', { class: 'panel', role: 'dialog', 'aria-label': t('extName') },
+
+      this.panelEl.hidden = minimized;
+      if (minimized) {
+        this.renderBubble();
+        return;
+      }
+      if (this.bubbleEl) this.bubbleEl.hidden = true;
+
+      const scrollTop = this.panelEl.querySelector('.list')?.scrollTop ?? 0;
+      this.panelEl.replaceChildren(...[
         this.renderHeader(),
-        this.state.running && this.state.progress ? this.renderProgress() : null,
-        this.renderNotes(),
-        view ? this.renderResults() : this.renderWelcome(),
+        ...this.renderNotes(),
+        ...(view ? this.renderResults() : [this.renderWelcome()]),
         this.renderFooter(),
-      );
-      const scrollTop = this.root.querySelector('.list')?.scrollTop ?? 0;
-      this.applyPosition(panel);
-      this.root.querySelector('.panel, .bubble')?.remove();
-      this.root.append(panel);
-      const list = this.root.querySelector('.list');
+      ].filter(Boolean));
+      this.applyPosition(this.panelEl);
+      const list = this.panelEl.querySelector('.list');
       if (list) list.scrollTop = scrollTop;
     }
 
-    /** Small round button the panel collapses into. */
+    /** Small round button the panel collapses into; created once, then updated. */
     renderBubble() {
       const { view, profile } = this.state;
+      if (!this.bubbleEl) {
+        this.bubbleEl = h('button', {
+          class: 'bubble', type: 'button', title: t('expand'), 'aria-label': t('expand'),
+          onclick: () => this.setState({ minimized: false }),
+        });
+        this.root.append(this.bubbleEl);
+      }
       const count = view?.lists.unfollowed.length ?? 0;
-      return h('button', {
-        class: 'bubble', type: 'button', title: t('expand'), 'aria-label': t('expand'),
-        onclick: () => this.setState({ minimized: false }),
-      }, dogAvatar(profile?.username ?? 'me', 'bubble-dog'), count ? h('span', { class: 'bubble-badge', text: number(count) }) : null);
+      this.bubbleEl.hidden = false;
+      this.bubbleEl.replaceChildren(
+        dogAvatar(profile?.username ?? 'me', 'bubble-dog'),
+        count ? h('span', { class: 'bubble-badge', text: number(count) }) : '',
+      );
+      this.applyPosition(this.bubbleEl);
     }
 
     /** Keeps a dragged panel inside the window. */
@@ -148,7 +174,7 @@
     /** Drag the panel by its header. */
     startDrag(event) {
       if (event.button !== 0 || event.target.closest('button')) return;
-      const panel = this.root.querySelector('.panel');
+      const panel = this.panelEl;
       const rect = panel.getBoundingClientRect();
       const dx = event.clientX - rect.left;
       const dy = event.clientY - rect.top;
@@ -168,14 +194,20 @@
     }
 
     renderHeader() {
-      const { profile, view, running } = this.state;
-      const subtitle = running ? t('statusChecking') : view ? t('statusChecked', timeAgo(view.date)) : t('statusNeverChecked');
+      const { profile, view, running, progress } = this.state;
+      const subtitle = running
+        ? progress?.text || t('statusChecking')
+        : view ? t('statusChecked', timeAgo(view.date)) : t('statusNeverChecked');
+      // Progress lives inside the header (fixed height), so a check never shifts the layout.
+      const fill = h('div');
+      if (running && progress?.ratio != null) fill.style.width = `${Math.min(100, progress.ratio * 100)}%`;
+      const bar = h('div', { class: `head-bar${running && progress?.ratio == null ? ' indet' : ''}`, hidden: !running, role: 'progressbar' }, fill);
       return h('header', { class: 'head', onpointerdown: (e) => this.startDrag(e), title: t('dragHint') },
         h('div', { class: 'head-row' },
           dogAvatar(profile?.username ?? 'me', 'me-pic'),
-          h('div', null,
+          h('div', { class: 'me-text' },
             h('div', { class: 'me-name', text: profile?.username ? `@${profile.username}` : t('extShortName') }),
-            h('div', { class: 'me-sub', text: subtitle }),
+            h('div', { class: 'me-sub', role: 'status', text: subtitle }),
           ),
           h('div', { class: 'head-btns' },
             view ? h('button', {
@@ -192,16 +224,7 @@
             }),
           ),
         ),
-      );
-    }
-
-    renderProgress() {
-      const p = this.state.progress ?? { text: '', ratio: null };
-      const fill = h('div');
-      if (p.ratio != null) fill.style.width = `${Math.min(100, p.ratio * 100)}%`;
-      return h('div', { class: 'progress', role: 'status' },
-        h('div', { class: 'progress-text', text: p.text }),
-        h('div', { class: `bar${p.ratio == null ? ' indet' : ''}` }, fill),
+        bar,
       );
     }
 
@@ -236,7 +259,7 @@
       const { view, tab } = this.state;
       const selectTab = (id) => this.setState({ tab: id, shown: PAGE });
 
-      const delta = view.delta == null ? null : h('div', {
+      const delta = view.delta == null ? null : h('span', {
         class: `stat-delta ${view.delta > 0 ? 'pos' : view.delta < 0 ? 'neg' : ''}`,
         text: (view.delta > 0 ? '+' : '') + number(view.delta),
       });

@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-06
+
+### Fixed
+
+- Panel no longer jumps: it keeps a fixed height, re-renders its contents in place instead of replacing itself, and plays the entrance animation only once
+- Check progress is shown inside the header, so starting a check doesn't push the content down
+- Stat numbers line up; the follower change badge no longer adds a line
+- Counters use tabular digits so they don't wiggle while loading
+
 ## [1.1.0] - 2026-12-06
 
 ### Added
