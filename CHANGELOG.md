@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.6] - 2026-12-21
+
+### Fixed
+
+- The profile page is read even when no endpoint gave the username (all rate limited): the Edit profile link in the header shows it is your own profile
+
 ## [1.1.5] - 2026-12-21
 
 ### Fixed

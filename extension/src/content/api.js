@@ -98,7 +98,12 @@
    */
   function profileFromPage(username) {
     const pathUser = location.pathname.split('/').filter(Boolean)[0]?.toLowerCase();
-    if (!username || pathUser !== username.toLowerCase()) return null;
+    if (!pathUser) return null;
+    // Without a known username, the "Edit profile" link in the profile header shows it is the user's own page.
+    if (username ? pathUser !== username.toLowerCase() : !document.querySelector('main header a[href="/accounts/edit/"]')) {
+      return null;
+    }
+    username ??= pathUser;
 
     const countOf = (list) => {
       for (const link of document.querySelectorAll(`a[href*="/${list}"]`)) {
@@ -165,7 +170,7 @@
     };
 
     // The user's own profile page shows the exact counts and costs no request,
-    // so it goes first. The endpoints below are rate-limited (HTTP 429) after a few checks.
+    // so it goes first, even when the username isn't known yet. The endpoints below are rate-limited (HTTP 429) after a few checks.
     let page = profileFromPage(knownUsername);
     if (valid(page)) return found(page, 'the profile page');
 
