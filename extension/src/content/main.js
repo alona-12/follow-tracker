@@ -40,7 +40,8 @@
       const profile = await api.fetchProfile(userId);
       if (profile) panel.setState({ profile });
 
-      const total = profile ? profile.followerCount + profile.followingCount : null;
+      const hasCounts = profile?.followerCount != null && profile?.followingCount != null;
+      const total = hasCounts ? profile.followerCount + profile.followingCount : null;
       const progress = (labelKey, loaded, expected, offset) => panel.setProgress({
         text: expected != null ? t(labelKey, number(loaded), number(expected)) : t(`${labelKey}NoTotal`, number(loaded)),
         ratio: total ? (offset + loaded) / total : null,
@@ -61,7 +62,7 @@
       });
 
       const current = await storage.load(userId);
-      const counts = profile ? { followers: profile.followerCount, following: profile.followingCount } : null;
+      const counts = hasCounts ? { followers: profile.followerCount, following: profile.followingCount } : null;
       const result = diff.applyCheck(current, { followers, following }, Date.now(), counts);
 
       if (current.last && diff.looksIncomplete(result.prevCount, result.unfollowed.length)) {
