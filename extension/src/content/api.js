@@ -36,7 +36,12 @@
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
     const res = await fetch(url, {
       credentials: 'include',
-      headers: { 'X-IG-App-ID': WEB_APP_ID, 'X-Requested-With': 'XMLHttpRequest' },
+      headers: {
+        'X-IG-App-ID': WEB_APP_ID,
+        'X-Requested-With': 'XMLHttpRequest',
+        // Sent by the web client on every request; some endpoints refuse requests without it.
+        'X-CSRFToken': document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/)?.[1] ?? '',
+      },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
@@ -60,6 +65,7 @@
   }
 
   const isCount = (n) => Number.isInteger(n) && n >= 0;
+  const warn = (what, err) => console.warn(`[Follow Tracker] ${what} failed:`, err?.message ?? err);
 
   /** The private-API profile endpoint. Instagram's web client no longer always serves it. */
   async function profileFromInfo(userId) {
@@ -67,13 +73,44 @@
     return { username: user?.username, followerCount: user?.follower_count, followingCount: user?.following_count };
   }
 
-  /** Fallback: username from the account endpoint, counts from the public profile endpoint. */
-  async function profileFromWeb() {
-    const { user: me } = await request('/api/v1/accounts/current_user/', { edit: true });
-    const { data } = await request('/api/v1/users/web_profile_info/', { username: me.username });
+  /** Username of the logged-in user from the endpoints behind the "Edit profile" page. */
+  async function usernameFromApi() {
+    try {
+      const { form_data: form } = await request('/api/v1/accounts/edit/web_form_data/');
+      if (form?.username) return form.username;
+    } catch (err) {
+      warn('accounts/edit/web_form_data', err);
+    }
+    try {
+      const { user } = await request('/api/v1/accounts/current_user/', { edit: true });
+      if (user?.username) return user.username;
+    } catch (err) {
+      warn('accounts/current_user', err);
+    }
+    return null;
+  }
+
+  /**
+   * Username and counts read from the page, when it is the user's own profile
+   * (only there does Instagram show the "Edit profile" link). Exactly what the user sees.
+   */
+  function profileFromPage() {
+    const username = location.pathname.split('/').filter(Boolean)[0];
+    if (!username || !document.querySelector('a[href="/accounts/edit/"]')) return null;
+    const countOf = (list) => {
+      const link = document.querySelector(`a[href="/${username}/${list}/"]`);
+      if (!link) return null;
+      return FT.diff.parseCount(link.querySelector('[title]')?.getAttribute('title')) ?? FT.diff.parseCount(link.textContent);
+    };
+    return { username, followerCount: countOf('followers'), followingCount: countOf('following') };
+  }
+
+  /** Counts from the public profile endpoint, by username. */
+  async function profileFromWeb(username) {
+    const { data } = await request('/api/v1/users/web_profile_info/', { username });
     const user = data?.user;
     return {
-      username: user?.username ?? me.username,
+      username: user?.username ?? username,
       followerCount: user?.edge_followed_by?.count,
       followingCount: user?.edge_follow?.count,
     };
@@ -82,22 +119,34 @@
   /**
    * Username and the follower/following counts Instagram shows on the profile.
    * These are the numbers to display: the lists can contain a few more or fewer accounts.
-   * Best effort: the counts are null if no endpoint answered with usable counts,
-   * and the result is null if no endpoint answered with a username either.
+   * Best effort: the counts are null if no source gave usable counts,
+   * and the result is null if no source gave a username either.
    */
   async function fetchProfile(userId) {
-    let fallback = null;
-    for (const load of [profileFromInfo, profileFromWeb]) {
+    const valid = (p) => p && isCount(p.followerCount) && isCount(p.followingCount);
+    const page = profileFromPage();
+    let username = null;
+
+    try {
+      const p = await profileFromInfo(userId);
+      if (valid(p) && p.username) return p;
+      username = p.username ?? null;
+    } catch (err) {
+      warn('users/info', err);
+    }
+
+    username ??= (await usernameFromApi()) ?? page?.username ?? null;
+    if (username) {
       try {
-        const p = await load(userId);
-        if (!p.username) continue;
-        if (isCount(p.followerCount) && isCount(p.followingCount)) return p;
-        fallback ??= { username: p.username, followerCount: null, followingCount: null };
-      } catch {
-        // Try the next endpoint.
+        const p = await profileFromWeb(username);
+        if (valid(p)) return p;
+      } catch (err) {
+        warn('users/web_profile_info', err);
       }
     }
-    return fallback;
+
+    if (valid(page) && (!username || page.username === username)) return page;
+    return username ? { username, followerCount: null, followingCount: null } : null;
   }
 
   /**

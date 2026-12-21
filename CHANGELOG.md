@@ -9,6 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Checks are faster: each request asks Instagram for up to 200 accounts instead of 50, so there are fewer requests and fewer pauses. If Instagram refuses the larger size, the check falls back to 100 and then 50
 
+## [1.1.2] - 2026-12-21
+
+### Fixed
+
+- Follower and following counts match the numbers on your Instagram profile, not the size of the lists Instagram returns
+- The username and counts are found even when Instagram's profile endpoint refuses the request: the extension tries other endpoints, then reads them from your profile page
+- Requests send the CSRF token the Instagram web client sends
+
 ## [1.1.1] - 2026-12-06
 
 ### Fixed
