@@ -67,6 +67,20 @@
     };
   }
 
+  /**
+   * Exact number from a count Instagram shows, such as "357", "1,234 followers" or "1 234".
+   * Null for rounded counts ("12.3K", "1,2 млн") and for anything else.
+   * @param {string|null|undefined} text
+   */
+  function parseCount(text) {
+    const match = String(text ?? '').trim().match(/^(\d[\d\s.,\u00a0\u202f]*)(.*)$/s);
+    if (!match) return null;
+    const rest = match[2].trim();
+    if (/^([KkMmBb](?![a-z])|тыс|млн|млрд)/.test(rest)) return null;
+    const n = Number(match[1].replace(/\D/g, ''));
+    return Number.isSafeInteger(n) ? n : null;
+  }
+
   /** Everything the panel shows, derived from the stored data. */
   function buildView(store) {
     const last = store.last;
@@ -98,5 +112,5 @@
     };
   }
 
-  FT.diff = { diffFollowers, looksIncomplete, applyCheck, buildView, MAX_EVENTS };
+  FT.diff = { diffFollowers, looksIncomplete, applyCheck, buildView, parseCount, MAX_EVENTS };
 })();

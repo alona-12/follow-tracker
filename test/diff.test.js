@@ -8,7 +8,7 @@ const source = readFileSync(new URL('../extension/src/content/diff.js', import.m
 const sandbox = {};
 sandbox.globalThis = sandbox;
 runInNewContext(source, sandbox);
-const { diffFollowers, looksIncomplete, applyCheck, buildView, MAX_EVENTS } = sandbox.FollowTracker.diff;
+const { diffFollowers, looksIncomplete, applyCheck, buildView, parseCount, MAX_EVENTS } = sandbox.FollowTracker.diff;
 
 // Objects from the VM sandbox live in another realm; copy them before deep comparison.
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -110,4 +110,15 @@ test('buildView falls back to list sizes for snapshots without profile counts', 
   const view = buildView(store);
   assert.equal(view.followerCount, 2);
   assert.equal(view.followingCount, 0);
+});
+
+test('parseCount reads exact counts and rejects rounded ones', () => {
+  assert.equal(parseCount('357'), 357);
+  assert.equal(parseCount('357 followers'), 357);
+  assert.equal(parseCount('1,234 following'), 1234);
+  assert.equal(parseCount('1\u00a0234 подписчиков'), 1234);
+  assert.equal(parseCount('12.3K followers'), null);
+  assert.equal(parseCount('1,2 млн'), null);
+  assert.equal(parseCount('followers'), null);
+  assert.equal(parseCount(null), null);
 });

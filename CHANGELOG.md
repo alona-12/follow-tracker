@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-21
+
+### Fixed
+
+- Follower and following counts match the numbers on your Instagram profile, not the size of the lists Instagram returns
+- The username and counts are found even when Instagram's profile endpoint refuses the request: the extension tries other endpoints, then reads them from your profile page
+- Requests send the CSRF token the Instagram web client sends
+
 ## [1.1.1] - 2026-12-06
 
 ### Fixed
