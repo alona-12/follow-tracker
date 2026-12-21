@@ -8,7 +8,7 @@ const source = readFileSync(new URL('../extension/src/content/diff.js', import.m
 const sandbox = {};
 sandbox.globalThis = sandbox;
 runInNewContext(source, sandbox);
-const { diffFollowers, looksIncomplete, applyCheck, buildView, parseCount, parseDescriptionCounts, MAX_EVENTS } = sandbox.FollowTracker.diff;
+const { diffFollowers, looksIncomplete, applyCheck, buildView, parseCount, parseDescriptionCounts, statRowCounts, MAX_EVENTS } = sandbox.FollowTracker.diff;
 
 // Objects from the VM sandbox live in another realm; copy them before deep comparison.
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -132,4 +132,12 @@ test('parseDescriptionCounts reads the profile description of the right account'
   assert.deepEqual(plain(parseDescriptionCounts(ru, 'alonchkk')), { followers: 1234, following: 278 });
   assert.equal(parseDescriptionCounts('12K Followers, 278 Following - (@alonchkk)', 'alonchkk'), null);
   assert.equal(parseDescriptionCounts(null, 'alonchkk'), null);
+});
+
+test('statRowCounts reads the profile header stat row', () => {
+  assert.deepEqual(plain(statRowCounts(['177 posts', '357 followers', '278 following'])), { followers: 357, following: 278 });
+  assert.deepEqual(plain(statRowCounts(['177\nposts', '1,234\nfollowers', '278\nfollowing'])), { followers: 1234, following: 278 });
+  assert.equal(statRowCounts(['177 posts', '12.3K followers', '278 following']), null);
+  assert.equal(statRowCounts(['Follow', 'Message', 'More']), null);
+  assert.equal(statRowCounts(['177 posts', '357 followers']), null);
 });

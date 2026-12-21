@@ -96,6 +96,17 @@
     return followers != null && following != null ? { followers, following } : null;
   }
 
+  /**
+   * Follower and following counts from the profile header's stat row,
+   * such as ["177 posts", "357 followers", "278 following"]. Null unless all three are exact counts.
+   * @param {string[]} texts
+   */
+  function statRowCounts(texts) {
+    if (texts.length !== 3) return null;
+    const [posts, followers, following] = texts.map((x) => parseCount(String(x ?? '').replace(/\s+/g, ' ')));
+    return posts != null && followers != null && following != null ? { followers, following } : null;
+  }
+
   /** Everything the panel shows, derived from the stored data. */
   function buildView(store) {
     const last = store.last;
@@ -127,5 +138,5 @@
     };
   }
 
-  FT.diff = { diffFollowers, looksIncomplete, applyCheck, buildView, parseCount, parseDescriptionCounts, MAX_EVENTS };
+  FT.diff = { diffFollowers, looksIncomplete, applyCheck, buildView, parseCount, parseDescriptionCounts, statRowCounts, MAX_EVENTS };
 })();

@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.5] - 2026-12-21
+
+### Fixed
+
+- Counts are read from the profile header's stat row. Instagram's current layout links the counts to "#", not to /followers/ and /following/, so the header wasn't found and the page description was used, which can differ from the header (358 / 282 against 357 / 278)
+
 ## [1.1.4] - 2026-12-21
 
 ### Fixed
