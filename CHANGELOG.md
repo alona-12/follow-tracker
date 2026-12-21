@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Checks are faster: each request asks Instagram for up to 200 accounts instead of 50, so there are fewer requests and fewer pauses. If Instagram refuses the larger size, the check falls back to 100 and then 50
+
 ## [1.1.2] - 2026-12-21
 
 ### Fixed
