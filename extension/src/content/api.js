@@ -113,6 +113,20 @@
     let followerCount = countOf('followers');
     let followingCount = countOf('following');
 
+    // Current layout: the counts are "#" links in a row of three: posts, followers, following.
+    if (followerCount == null || followingCount == null) {
+      for (const row of document.querySelectorAll('main header div')) {
+        if (row.children.length !== 3) continue;
+        const counts = FT.diff.statRowCounts([...row.children].map((el) => el.innerText));
+        if (counts) {
+          followerCount ??= counts.followers;
+          followingCount ??= counts.following;
+          break;
+        }
+      }
+    }
+
+    // Last resort: the page description. It can lag behind the header by a few accounts.
     if (followerCount == null || followingCount == null) {
       for (const meta of document.querySelectorAll('meta[name="description"], meta[property="og:description"]')) {
         const counts = FT.diff.parseDescriptionCounts(meta.content, pathUser);
