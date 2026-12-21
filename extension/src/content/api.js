@@ -79,18 +79,22 @@
   /**
    * Username and the follower/following counts Instagram shows on the profile.
    * These are the numbers to display: the lists can contain a few more or fewer accounts.
-   * Best effort: null if no endpoint answered with usable counts.
+   * Best effort: the counts are null if no endpoint answered with usable counts,
+   * and the result is null if no endpoint answered with a username either.
    */
   async function fetchProfile(userId) {
+    let fallback = null;
     for (const load of [profileFromInfo, profileFromWeb]) {
       try {
         const p = await load(userId);
-        if (p.username && isCount(p.followerCount) && isCount(p.followingCount)) return p;
+        if (!p.username) continue;
+        if (isCount(p.followerCount) && isCount(p.followingCount)) return p;
+        fallback ??= { username: p.username, followerCount: null, followingCount: null };
       } catch {
         // Try the next endpoint.
       }
     }
-    return null;
+    return fallback;
   }
 
   /**
