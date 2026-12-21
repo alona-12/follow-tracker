@@ -61,7 +61,8 @@
       });
 
       const current = await storage.load(userId);
-      const result = diff.applyCheck(current, { followers, following }, Date.now());
+      const counts = profile ? { followers: profile.followerCount, following: profile.followingCount } : null;
+      const result = diff.applyCheck(current, { followers, following }, Date.now(), counts);
 
       if (current.last && diff.looksIncomplete(result.prevCount, result.unfollowed.length)) {
         pendingStore = { userId, result };

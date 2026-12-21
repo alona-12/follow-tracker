@@ -56,18 +56,41 @@
     }
   }
 
-  /** Username and counts of the logged-in user. Best effort. */
+  const isCount = (n) => Number.isInteger(n) && n >= 0;
+
+  /** The private-API profile endpoint. Instagram's web client no longer always serves it. */
+  async function profileFromInfo(userId) {
+    const { user } = await request(`/api/v1/users/${userId}/info/`);
+    return { username: user?.username, followerCount: user?.follower_count, followingCount: user?.following_count };
+  }
+
+  /** Fallback: username from the account endpoint, counts from the public profile endpoint. */
+  async function profileFromWeb() {
+    const { user: me } = await request('/api/v1/accounts/current_user/', { edit: true });
+    const { data } = await request('/api/v1/users/web_profile_info/', { username: me.username });
+    const user = data?.user;
+    return {
+      username: user?.username ?? me.username,
+      followerCount: user?.edge_followed_by?.count,
+      followingCount: user?.edge_follow?.count,
+    };
+  }
+
+  /**
+   * Username and the follower/following counts Instagram shows on the profile.
+   * These are the numbers to display: the lists can contain a few more or fewer accounts.
+   * Best effort: null if no endpoint answered with usable counts.
+   */
   async function fetchProfile(userId) {
-    try {
-      const { user } = await request(`/api/v1/users/${userId}/info/`);
-      return {
-        username: user.username,
-        followerCount: user.follower_count,
-        followingCount: user.following_count,
-      };
-    } catch {
-      return null;
+    for (const load of [profileFromInfo, profileFromWeb]) {
+      try {
+        const p = await load(userId);
+        if (p.username && isCount(p.followerCount) && isCount(p.followingCount)) return p;
+      } catch {
+        // Try the next endpoint.
+      }
     }
+    return null;
   }
 
   /**

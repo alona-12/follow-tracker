@@ -87,3 +87,27 @@ test('buildView derives lists and counts', () => {
 test('buildView returns null before the first check', () => {
   assert.equal(buildView({ last: null, events: [] }), null);
 });
+
+test('buildView shows the profile counts when the lists differ from them', () => {
+  const all = users('anna', 'bob', 'cara');
+  const { store } = applyCheck(
+    { last: null, events: [] },
+    { followers: pick(all, '1', '2', '3'), following: pick(all, '1') },
+    1000,
+    { followers: 2, following: 3 },
+  );
+  const view = buildView(store);
+  assert.equal(view.followerCount, 2);
+  assert.equal(view.followingCount, 3);
+  assert.equal(view.followersLoaded, 3);
+  assert.equal(view.followingLoaded, 1);
+});
+
+test('buildView falls back to list sizes for snapshots without profile counts', () => {
+  const all = users('anna', 'bob');
+  const { store } = applyCheck({ last: null, events: [] }, { followers: all, following: {} }, 1000);
+  assert.equal(store.last.counts, undefined);
+  const view = buildView(store);
+  assert.equal(view.followerCount, 2);
+  assert.equal(view.followingCount, 0);
+});

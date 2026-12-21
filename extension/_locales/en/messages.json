@@ -141,6 +141,17 @@
   "statNew": {
     "message": "new"
   },
+  "statLoadedNote": {
+    "message": "Instagram shows $P1$; its list returned $P2$. Deactivated or restricted accounts can be left out of the list, or still be in it for a while.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
   "tabUnfollowed": {
     "message": "Unfollowed"
   },
