@@ -8,7 +8,7 @@ const source = readFileSync(new URL('../extension/src/content/diff.js', import.m
 const sandbox = {};
 sandbox.globalThis = sandbox;
 runInNewContext(source, sandbox);
-const { diffFollowers, looksIncomplete, applyCheck, buildView, parseCount, MAX_EVENTS } = sandbox.FollowTracker.diff;
+const { diffFollowers, looksIncomplete, applyCheck, buildView, parseCount, parseDescriptionCounts, MAX_EVENTS } = sandbox.FollowTracker.diff;
 
 // Objects from the VM sandbox live in another realm; copy them before deep comparison.
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -121,4 +121,15 @@ test('parseCount reads exact counts and rejects rounded ones', () => {
   assert.equal(parseCount('1,2 млн'), null);
   assert.equal(parseCount('followers'), null);
   assert.equal(parseCount(null), null);
+});
+
+test('parseDescriptionCounts reads the profile description of the right account', () => {
+  const en = '357 Followers, 278 Following, 177 Posts - See Instagram photos and videos from Alyona (@alonchkk)';
+  assert.deepEqual(plain(parseDescriptionCounts(en, 'alonchkk')), { followers: 357, following: 278 });
+  assert.deepEqual(plain(parseDescriptionCounts(en, 'AlonChkk')), { followers: 357, following: 278 });
+  assert.equal(parseDescriptionCounts(en, 'someone_else'), null);
+  const ru = '1,234 подписчиков, 278 подписок, 177 публикаций — Смотрите фото и видео от Alyona (@alonchkk)';
+  assert.deepEqual(plain(parseDescriptionCounts(ru, 'alonchkk')), { followers: 1234, following: 278 });
+  assert.equal(parseDescriptionCounts('12K Followers, 278 Following - (@alonchkk)', 'alonchkk'), null);
+  assert.equal(parseDescriptionCounts(null, 'alonchkk'), null);
 });

@@ -40,6 +40,7 @@
         'X-IG-App-ID': WEB_APP_ID,
         'X-Requested-With': 'XMLHttpRequest',
         // Sent by the web client on every request; some endpoints refuse requests without it.
+        'X-IG-WWW-Claim': sessionStorage.getItem('www-claim-v2') ?? '0',
         'X-CSRFToken': document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/)?.[1] ?? '',
       },
     });
@@ -91,18 +92,38 @@
   }
 
   /**
-   * Username and counts read from the page, when it is the user's own profile
-   * (only there does Instagram show the "Edit profile" link). Exactly what the user sees.
+   * Counts read from the page when it shows the profile of `username`: exactly what the user sees.
+   * Tries the followers/following links in the profile header, then the page description
+   * ("357 Followers, 278 Following, 177 Posts - … (@username)").
    */
-  function profileFromPage() {
-    const username = location.pathname.split('/').filter(Boolean)[0];
-    if (!username || !document.querySelector('a[href="/accounts/edit/"]')) return null;
+  function profileFromPage(username) {
+    const pathUser = location.pathname.split('/').filter(Boolean)[0]?.toLowerCase();
+    if (!username || pathUser !== username.toLowerCase()) return null;
+
     const countOf = (list) => {
-      const link = document.querySelector(`a[href="/${username}/${list}/"]`);
-      if (!link) return null;
-      return FT.diff.parseCount(link.querySelector('[title]')?.getAttribute('title')) ?? FT.diff.parseCount(link.textContent);
+      for (const link of document.querySelectorAll(`a[href*="/${list}"]`)) {
+        const path = new URL(link.href, location.origin).pathname.toLowerCase().replace(/\/+$/, '');
+        if (path !== `/${pathUser}/${list}`) continue;
+        const n = FT.diff.parseCount(link.querySelector('[title]')?.getAttribute('title'))
+          ?? FT.diff.parseCount(link.textContent);
+        if (n != null) return n;
+      }
+      return null;
     };
-    return { username, followerCount: countOf('followers'), followingCount: countOf('following') };
+    let followerCount = countOf('followers');
+    let followingCount = countOf('following');
+
+    if (followerCount == null || followingCount == null) {
+      for (const meta of document.querySelectorAll('meta[name="description"], meta[property="og:description"]')) {
+        const counts = FT.diff.parseDescriptionCounts(meta.content, pathUser);
+        if (counts) {
+          followerCount ??= counts.followers;
+          followingCount ??= counts.following;
+          break;
+        }
+      }
+    }
+    return { username, followerCount, followingCount };
   }
 
   /** Counts from the public profile endpoint, by username. */
@@ -124,7 +145,6 @@
    */
   async function fetchProfile(userId) {
     const valid = (p) => p && isCount(p.followerCount) && isCount(p.followingCount);
-    const page = profileFromPage();
     let username = null;
 
     try {
@@ -135,7 +155,7 @@
       warn('users/info', err);
     }
 
-    username ??= (await usernameFromApi()) ?? page?.username ?? null;
+    username ??= await usernameFromApi();
     if (username) {
       try {
         const p = await profileFromWeb(username);
@@ -145,7 +165,9 @@
       }
     }
 
-    if (valid(page) && (!username || page.username === username)) return page;
+    const page = profileFromPage(username);
+    if (valid(page)) return page;
+    if (username) console.warn('[Follow Tracker] no profile counts found; open your profile page and check again');
     return username ? { username, followerCount: null, followingCount: null } : null;
   }
 

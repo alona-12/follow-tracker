@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.3] - 2026-12-21
+
+### Fixed
+
+- Follower and following counts are read from your profile page even when Instagram's profile endpoints refuse the request: from the counts in the profile header, then from the page description
+- Profile requests send the www-claim header the Instagram web client sends
+
 ## [Unreleased]
 
 ### Changed
