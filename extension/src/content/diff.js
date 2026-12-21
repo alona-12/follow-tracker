@@ -81,6 +81,21 @@
     return Number.isSafeInteger(n) ? n : null;
   }
 
+  /**
+   * Follower and following counts from a profile page description, such as
+   * "357 Followers, 278 Following, 177 Posts - See Instagram photos and videos from Alyona (@alonchkk)".
+   * Instagram localizes the words but keeps the order. Null unless it names `username`
+   * and both counts are exact.
+   * @param {string|null|undefined} text
+   * @param {string} username
+   */
+  function parseDescriptionCounts(text, username) {
+    const s = String(text ?? '');
+    if (!s.toLowerCase().includes(`@${String(username).toLowerCase()})`)) return null;
+    const [followers, following] = s.split(/\s[-–—]\s/)[0].split(/,\s+/).map(parseCount);
+    return followers != null && following != null ? { followers, following } : null;
+  }
+
   /** Everything the panel shows, derived from the stored data. */
   function buildView(store) {
     const last = store.last;
@@ -112,5 +127,5 @@
     };
   }
 
-  FT.diff = { diffFollowers, looksIncomplete, applyCheck, buildView, parseCount, MAX_EVENTS };
+  FT.diff = { diffFollowers, looksIncomplete, applyCheck, buildView, parseCount, parseDescriptionCounts, MAX_EVENTS };
 })();
