@@ -263,9 +263,12 @@
         class: `stat-delta ${view.delta > 0 ? 'pos' : view.delta < 0 ? 'neg' : ''}`,
         text: (view.delta > 0 ? '+' : '') + number(view.delta),
       });
-      const stat = (value, label, target, tone, extra) => h('button', {
-        class: `stat${tab === target ? ' on' : ''}`, type: 'button', onclick: () => selectTab(target),
+      const stat = (value, label, target, tone, extra, title) => h('button', {
+        class: `stat${tab === target ? ' on' : ''}`, type: 'button', onclick: () => selectTab(target), title,
       }, h('div', { class: `stat-num ${value ? tone : ''}`, text: number(value) }), extra, h('div', { class: 'stat-label', text: label }));
+
+      // Instagram's lists can leave out (or still include) a few accounts, e.g. deactivated ones.
+      const loadedNote = (shown, loaded) => (shown === loaded ? undefined : t('statLoadedNote', number(shown), number(loaded)));
 
       const search = h('input', {
         type: 'search', placeholder: t('searchPlaceholder'), 'aria-label': t('searchPlaceholder'), value: this.state.query,
@@ -278,8 +281,8 @@
 
       return [
         h('div', { class: 'stats' },
-          stat(view.followerCount, t('statFollowers'), 'fans', '', delta),
-          stat(view.followingCount, t('statFollowing'), 'notFollowingBack', ''),
+          stat(view.followerCount, t('statFollowers'), 'fans', '', delta, loadedNote(view.followerCount, view.followersLoaded)),
+          stat(view.followingCount, t('statFollowing'), 'notFollowingBack', '', null, loadedNote(view.followingCount, view.followingLoaded)),
           stat(view.lists.unfollowed.length, t('statUnfollowed'), 'unfollowed', 'red'),
           stat(view.lists.newFollowers.length, t('statNew'), 'newFollowers', 'green'),
         ),

@@ -10,7 +10,8 @@
   /**
    * @typedef {{ u: string, n: string }} UserInfo  username and full name
    * @typedef {Record<string, UserInfo>} UserMap  keyed by stable Instagram user ID
-   * @typedef {{ date: number, prevDate: number|null, followers: UserMap, following: UserMap }} Snapshot
+   * @typedef {{ followers: number, following: number }} Counts  the counts Instagram shows on the profile
+   * @typedef {{ date: number, prevDate: number|null, followers: UserMap, following: UserMap, counts?: Counts }} Snapshot
    * @typedef {{ t: number, type: 'follow'|'unfollow', id: string, u: string, n: string }} HistoryEvent
    * @typedef {{ last: Snapshot|null, events: HistoryEvent[] }} Store
    */
@@ -40,8 +41,9 @@
    * @param {Store} store
    * @param {{ followers: UserMap, following: UserMap }} lists
    * @param {number} now
+   * @param {Counts|null} [counts] profile counts; the lists Instagram returns can differ from them
    */
-  function applyCheck(store, { followers, following }, now) {
+  function applyCheck(store, { followers, following }, now, counts = null) {
     const prev = store.last;
     const { unfollowed, newFollowers } = prev
       ? diffFollowers(prev.followers, followers)
@@ -56,7 +58,7 @@
 
     return {
       store: {
-        last: { date: now, prevDate: prev ? prev.date : null, followers, following },
+        last: { date: now, prevDate: prev ? prev.date : null, followers, following, ...(counts ? { counts } : {}) },
         events,
       },
       unfollowed,
@@ -80,8 +82,11 @@
     return {
       date: last.date,
       prevDate: last.prevDate,
-      followerCount: Object.keys(followers).length,
-      followingCount: Object.keys(following).length,
+      // Prefer the profile counts so the panel matches what Instagram shows.
+      followerCount: last.counts?.followers ?? Object.keys(followers).length,
+      followingCount: last.counts?.following ?? Object.keys(following).length,
+      followersLoaded: Object.keys(followers).length,
+      followingLoaded: Object.keys(following).length,
       delta: last.prevDate ? newFollowers.length - unfollowed.length : null,
       lists: {
         unfollowed,
