@@ -143,14 +143,23 @@
    * Best effort: the counts are null if no source gave usable counts,
    * and the result is null if no source gave a username either.
    */
-  async function fetchProfile(userId) {
+  async function fetchProfile(userId, { knownUsername = null } = {}) {
     const valid = (p) => p && isCount(p.followerCount) && isCount(p.followingCount);
-    let username = null;
+    const found = (p, source) => {
+      console.info(`[Follow Tracker] profile counts from ${source}: ${p.followerCount} followers, ${p.followingCount} following`);
+      return p;
+    };
 
+    // The user's own profile page shows the exact counts and costs no request,
+    // so it goes first. The endpoints below are rate-limited (HTTP 429) after a few checks.
+    let page = profileFromPage(knownUsername);
+    if (valid(page)) return found(page, 'the profile page');
+
+    let username = knownUsername;
     try {
       const p = await profileFromInfo(userId);
-      if (valid(p) && p.username) return p;
-      username = p.username ?? null;
+      if (valid(p) && p.username) return found(p, 'users/info');
+      username = p.username ?? username;
     } catch (err) {
       warn('users/info', err);
     }
@@ -159,17 +168,18 @@
     if (username) {
       try {
         const p = await profileFromWeb(username);
-        if (valid(p)) return p;
+        if (valid(p)) return found(p, 'users/web_profile_info');
       } catch (err) {
         warn('users/web_profile_info', err);
       }
     }
 
-    const page = profileFromPage(username);
-    if (valid(page)) return page;
+    page = profileFromPage(username);
+    if (valid(page)) return found(page, 'the profile page');
     if (username) console.warn('[Follow Tracker] no profile counts found; open your profile page and check again');
     return username ? { username, followerCount: null, followingCount: null } : null;
   }
+
 
   /**
    * Loads the whole followers or following list.

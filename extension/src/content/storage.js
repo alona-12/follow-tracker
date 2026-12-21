@@ -35,5 +35,18 @@
     return chrome.storage.local.set({ [keyFor(userId)]: store });
   }
 
-  FT.storage = { load, save };
+  // Username of each account, remembered so the profile page can be read without a request.
+  const usernameKeyFor = (userId) => `followTracker:${userId}:username`;
+
+  async function loadUsername(userId) {
+    const key = usernameKeyFor(userId);
+    const { [key]: username } = await chrome.storage.local.get(key);
+    return typeof username === 'string' && username ? username : null;
+  }
+
+  function saveUsername(userId, username) {
+    return chrome.storage.local.set({ [usernameKeyFor(userId)]: username });
+  }
+
+  FT.storage = { load, save, loadUsername, saveUsername };
 })();
