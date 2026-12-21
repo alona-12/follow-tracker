@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.4] - 2026-12-21
+
+### Fixed
+
+- On your own profile page the counts are read from the page first, before any request. Instagram's profile endpoints answer HTTP 429 (rate limited) after a few checks in a row
+- The username is remembered, so reading the page needs no request
+- The console says where the counts came from
+
 ## [1.1.3] - 2026-12-21
 
 ### Fixed

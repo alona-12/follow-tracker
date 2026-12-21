@@ -21,8 +21,15 @@
     }
     panel.setState({ view: diff.buildView(await storage.load(userId)) });
     if (!panel.state.profile) {
-      api.fetchProfile(userId).then((profile) => profile && panel.setState({ profile }));
+      loadProfile(userId).then((profile) => profile && panel.setState({ profile }));
     }
+  }
+
+  /** Profile with counts; remembers the username so the next lookup can read the page first. */
+  async function loadProfile(userId) {
+    const profile = await api.fetchProfile(userId, { knownUsername: await storage.loadUsername(userId) });
+    if (profile?.username) await storage.saveUsername(userId, profile.username);
+    return profile;
   }
 
   async function runCheck() {
@@ -37,7 +44,7 @@
     panel.setState({ running: true, error: null, notice: null, pending: null, progress: { text: t('progressPreparing'), ratio: null } });
 
     try {
-      const profile = await api.fetchProfile(userId);
+      const profile = await loadProfile(userId);
       if (profile) panel.setState({ profile });
 
       const hasCounts = profile?.followerCount != null && profile?.followingCount != null;
