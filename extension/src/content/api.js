@@ -6,7 +6,10 @@
 
   // Public app ID sent by the instagram.com web client in the X-IG-App-ID header.
   const WEB_APP_ID = '936619743392459';
-  const PAGE_SIZE = 50;
+  // Accounts asked for per request, largest first. Fewer requests means fewer pauses.
+  // Instagram may return fewer than asked, which is fine: paging follows next_max_id.
+  // If it rejects a size outright, the next smaller one is tried.
+  const PAGE_SIZES = [200, 100, 50];
   // Pauses keep the request rate close to a person scrolling the list.
   const PAGE_DELAY_MS = [1500, 3500];
   const LONG_PAUSE_EVERY = 10;
@@ -105,29 +108,48 @@
    * @returns {Promise<Record<string, {u: string, n: string}>>}
    */
   async function fetchList(userId, kind, { onProgress, onWait } = {}) {
-    const users = {};
-    let maxId = '';
-    let page = 0;
-    do {
-      const params = { count: PAGE_SIZE };
+    const path = `/api/v1/friendships/${userId}/${kind}/`;
+    const isPage = (d) => Array.isArray(d?.users);
+    const paramsFor = (count, maxId) => {
+      const params = { count };
       if (kind === 'followers') params.search_surface = 'follow_list_page';
       if (maxId) params.max_id = maxId;
+      return params;
+    };
 
-      const data = await requestWithRetry(
-        `/api/v1/friendships/${userId}/${kind}/`, params, (d) => Array.isArray(d?.users), onWait,
-      );
+    // First page: find the largest page size Instagram accepts, without the long retry waits.
+    // The smallest size goes through the normal retry path, as before.
+    let pageSize = PAGE_SIZES[PAGE_SIZES.length - 1];
+    let data = null;
+    for (const size of PAGE_SIZES.slice(0, -1)) {
+      try {
+        const d = await request(path, paramsFor(size, ''));
+        if (isPage(d)) {
+          pageSize = size;
+          data = d;
+          break;
+        }
+      } catch {
+        // Try the next smaller size.
+      }
+      await sleep(randomBetween(PAGE_DELAY_MS));
+    }
+    data ??= await requestWithRetry(path, paramsFor(pageSize, ''), isPage, onWait);
+
+    const users = {};
+    let page = 0;
+    for (;;) {
       for (const u of data.users) {
         users[String(u.pk ?? u.pk_id ?? u.id)] = { u: u.username, n: u.full_name ?? '' };
       }
-      maxId = data.next_max_id ? String(data.next_max_id) : '';
+      const maxId = data.next_max_id ? String(data.next_max_id) : '';
       page++;
       onProgress?.(Object.keys(users).length);
+      if (!maxId) return users;
 
-      if (maxId) {
-        await sleep(randomBetween(page % LONG_PAUSE_EVERY === 0 ? LONG_PAUSE_MS : PAGE_DELAY_MS));
-      }
-    } while (maxId);
-    return users;
+      await sleep(randomBetween(page % LONG_PAUSE_EVERY === 0 ? LONG_PAUSE_MS : PAGE_DELAY_MS));
+      data = await requestWithRetry(path, paramsFor(pageSize, maxId), isPage, onWait);
+    }
   }
 
   FT.api = { currentUserId, fetchProfile, fetchList, RateLimitError };
